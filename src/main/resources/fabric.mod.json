@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "lavahide",
+  "version": "${version}",
+  "name": "LavaHide",
+  "description": "Bật/tắt ẩn toàn bộ lava (nguồn + chảy) bằng keybind để nhìn xuyên qua.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["com.example.lavahide.LavaHideClient"]
+  },
+  "mixins": ["lavahide.mixins.json"],
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "~1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

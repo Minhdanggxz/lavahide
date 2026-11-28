@@ -24,6 +24,7 @@ public class LavaHideMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        LOG.info("[LavaHide] shouldApplyMixin: {} -> {}", mixinClassName, targetClassName);
         if (!mixinClassName.endsWith("SodiumFluidRendererMixin")) {
             return true;
         }
@@ -34,7 +35,7 @@ public class LavaHideMixinPlugin implements IMixinConfigPlugin {
         String path = SODIUM_CLASS.replace('.', '/') + ".class";
         try (InputStream in = LavaHideMixinPlugin.class.getClassLoader().getResourceAsStream(path)) {
             if (in == null) {
-                LOG.info("Không thấy Sodium, bỏ qua mixin Sodium.");
+                LOG.info("[LavaHide] Không thấy Sodium, bỏ qua mixin Sodium.");
                 return false;
             }
             ClassNode node = new ClassNode();
@@ -42,7 +43,7 @@ public class LavaHideMixinPlugin implements IMixinConfigPlugin {
 
             for (MethodNode m : node.methods) {
                 if (!m.name.equals("render")) continue;
-                LOG.info("Sodium render() descriptor: {}", m.desc);
+                LOG.info("[LavaHide] Sodium render() descriptor: {}", m.desc);
 
                 Type[] a = Type.getArgumentTypes(m.desc);
                 if (a.length != 10) continue;
@@ -55,13 +56,13 @@ public class LavaHideMixinPlugin implements IMixinConfigPlugin {
                 if (a[9].getSort() != Type.ARRAY) continue;
                 if (!is(a[9].getElementType(), "net/minecraft/class_1058", "net/minecraft/client/texture/Sprite")) continue;
 
-                LOG.info("Đã khớp Sodium, bật hỗ trợ ẩn lava cho Sodium.");
+                LOG.info("[LavaHide] Đã khớp Sodium, bật hỗ trợ ẩn lava cho Sodium.");
                 return true;
             }
-            LOG.warn("Chữ ký Sodium render() không khớp, mod sẽ KHÔNG ẩn được lava khi có Sodium. "
-                    + "Gửi dòng 'Sodium render() descriptor' ở trên cho tác giả.");
+            LOG.warn("[LavaHide] Chữ ký Sodium render() không khớp, mod sẽ KHÔNG ẩn được lava khi có Sodium. "
+                    + "Gửi dòng '[LavaHide] Sodium render() descriptor' ở trên cho tác giả.");
         } catch (Throwable t) {
-            LOG.warn("Lỗi khi kiểm tra Sodium", t);
+            LOG.warn("[LavaHide] Lỗi khi kiểm tra Sodium", t);
         }
         return false;
     }
@@ -71,7 +72,7 @@ public class LavaHideMixinPlugin implements IMixinConfigPlugin {
         return n.equals(intermediary) || n.equals(named);
     }
 
-    @Override public void onLoad(String mixinPackage) {}
+    @Override public void onLoad(String mixinPackage) { LOG.info("[LavaHide] mixin plugin đã load (v1.2.0)"); }
     @Override public String getRefMapperConfig() { return null; }
     @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
     @Override public List<String> getMixins() { return null; }

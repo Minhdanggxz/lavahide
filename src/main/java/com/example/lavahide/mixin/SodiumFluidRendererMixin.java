@@ -33,6 +33,7 @@ public class SodiumFluidRendererMixin {
                                    Sprite[] sprites,
                                    CallbackInfo ci) {
         if (LavaHideClient.hidden && fluidState.isIn(FluidTags.LAVA)) {
+            LavaHideClient.noteCancel("sodium");
             ci.cancel();
         }
     }

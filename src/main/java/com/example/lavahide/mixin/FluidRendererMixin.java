@@ -19,6 +19,7 @@ public class FluidRendererMixin {
     private void lavahide$skipLava(BlockRenderView world, BlockPos pos, VertexConsumer vertexConsumer,
                                    BlockState blockState, FluidState fluidState, CallbackInfo ci) {
         if (LavaHideClient.hidden && fluidState.isIn(FluidTags.LAVA)) {
+            LavaHideClient.noteCancel("vanilla");
             ci.cancel();
         }
     }

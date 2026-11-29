@@ -1,4 +1,5 @@
 {
   "key.lavahide.toggle": "Toggle hide lava",
+  "key.lavahide.frames": "Toggle lava source frames",
   "category.lavahide": "LavaHide"
 }

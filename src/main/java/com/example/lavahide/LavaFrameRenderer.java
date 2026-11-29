@@ -14,7 +14,7 @@ import org.joml.Matrix4f;
 
 import java.util.List;
 
-/** Vẽ khung vuông trong suốt (viền + nền mờ) trên mặt trên của lava nguồn khi đang ẩn lava. */
+/** Vẽ khung vuông trong suốt (viền + nền mờ) trên mặt trên của lava nguồn khi bật khung (xuyên tường). */
 public final class LavaFrameRenderer {
     private static final float R = 1.0f, G = 0.45f, B = 0.0f;   // màu cam lava
     private static final float FILL_ALPHA = 0.22f;
@@ -24,7 +24,7 @@ public final class LavaFrameRenderer {
     private LavaFrameRenderer() {}
 
     public static void render(WorldRenderContext ctx) {
-        if (!LavaHideClient.hidden) return;
+        if (!LavaHideClient.framesOn) return;
         List<double[]> list = LavaHideClient.frames();
         if (list.isEmpty()) return;
 
@@ -38,6 +38,7 @@ public final class LavaFrameRenderer {
         RenderSystem.defaultBlendFunc();
         RenderSystem.disableCull();
         RenderSystem.depthMask(false);
+        RenderSystem.disableDepthTest(); // vẽ xuyên tường
         RenderSystem.setShader(ShaderProgramKeys.POSITION_COLOR);
 
         // Nền mờ
@@ -69,6 +70,7 @@ public final class LavaFrameRenderer {
         }
         BufferRenderer.drawWithGlobalProgram(lines.end());
 
+        RenderSystem.enableDepthTest();
         RenderSystem.depthMask(true);
         RenderSystem.enableCull();
         RenderSystem.disableBlend();

@@ -25,6 +25,9 @@ public class LavaHideClient implements ClientModInitializer {
     /** true = đang ẩn lava */
     public static volatile boolean hidden = false;
 
+    /** true = đang hiện khung lava nguồn (độc lập với việc ẩn lava) */
+    public static volatile boolean framesOn = false;
+
     /** Danh sách khung: mỗi phần tử {x, yMặtTrên, z} của 1 block lava nguồn. */
     private static volatile List<double[]> frames = List.of();
 
@@ -32,12 +35,13 @@ public class LavaHideClient implements ClientModInitializer {
     private static final int RADIUS_XZ = 16;
     private static final int RADIUS_Y = 10;
     private static final int MAX_FRAMES = 1500;
-    private static final int SCAN_INTERVAL_TICKS = 10;
+    private static final int SCAN_INTERVAL_TICKS = 20;
 
     private static final Logger LOG = LogManager.getLogger("LavaHide");
     private static final Set<String> SEEN = ConcurrentHashMap.newKeySet();
 
     private static KeyBinding toggleKey;
+    private static KeyBinding frameKey;
     private static int scanTimer = 0;
 
     public static List<double[]> frames() {
@@ -53,12 +57,19 @@ public class LavaHideClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
-        LOG.info("[LavaHide] client init v1.3.0");
+        LOG.info("[LavaHide] client init v1.4.0");
 
         toggleKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.lavahide.toggle",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_H,
+                "category.lavahide"
+        ));
+
+        frameKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
+                "key.lavahide.frames",
+                InputUtil.Type.KEYSYM,
+                GLFW.GLFW_KEY_J,
                 "category.lavahide"
         ));
 
@@ -68,17 +79,26 @@ public class LavaHideClient implements ClientModInitializer {
                 LOG.info("[LavaHide] bấm phím, hidden = {}", hidden);
                 // build lại toàn bộ chunk để áp dụng ngay
                 client.worldRenderer.reload();
-                if (!hidden) {
-                    frames = List.of();
-                }
-                scanTimer = SCAN_INTERVAL_TICKS; // quét ngay ở tick kế tiếp
                 if (client.player != null) {
                     client.player.sendMessage(
                             Text.literal("Ẩn lava: " + (hidden ? "BẬT" : "TẮT")), true);
                 }
             }
 
-            if (hidden && client.world != null && client.player != null) {
+            while (frameKey.wasPressed()) {
+                framesOn = !framesOn;
+                LOG.info("[LavaHide] bấm phím khung, framesOn = {}", framesOn);
+                if (!framesOn) {
+                    frames = List.of();
+                }
+                scanTimer = SCAN_INTERVAL_TICKS; // quét ngay ở tick kế tiếp
+                if (client.player != null) {
+                    client.player.sendMessage(
+                            Text.literal("Khung lava: " + (framesOn ? "BẬT" : "TẮT")), true);
+                }
+            }
+
+            if (framesOn && client.world != null && client.player != null) {
                 if (++scanTimer >= SCAN_INTERVAL_TICKS) {
                     scanTimer = 0;
                     frames = scan(client);

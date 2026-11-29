@@ -1,7 +1,8 @@
 {
   "required": true,
   "package": "com.example.lavahide.mixin",
+  "plugin": "com.example.lavahide.LavaHideMixinPlugin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["FluidRendererMixin"],
+  "client": ["FluidRendererMixin", "SodiumFluidRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
